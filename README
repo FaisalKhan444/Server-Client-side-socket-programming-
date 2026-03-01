@@ -1,0 +1,52 @@
+# README.txt
+
+## Lab Overview
+This lab demonstrates how to create a basic TCP client and server using POSIX sockets in C++.  
+It covers:
+
+- Creating a socket and establishing a connection.
+- Continuous two-way communication between client and server.
+- Handling multiple clients simultaneously using std::thread.
+- Implementing a custom messaging protocol to handle TCP stream boundaries.
+
+## How the Program Works
+
+1. Server (server.cpp):  
+   - Listens on port 8080.  
+   - Accepts multiple clients concurrently using threads.  
+   - Receives messages using a custom protocol:  
+     - Type: 1 byte (message type)  
+     - Length: 4 bytes (payload size)  
+     - Payload: actual message  
+   - If a client sends a message with type '2' and payload "PING", the server automatically replies with "PONG".  
+
+2. Client (client.cpp):  
+   - Connects to the server at 127.0.0.1:8080.  
+   - Continuously reads user input and sends messages using the same protocol.  
+   - Receives and prints server responses.  
+   - Type "exit" to quit the client.  
+
+## Why Length is 4 Bytes (Integer)
+
+TCP is a continuous stream, so message boundaries are not preserved.  
+To know exactly how many bytes belong to a message, the server needs the length of the payload.  
+- Sending it as a 4-byte integer ensures a fixed size header that is easy to read.  
+- Sending it as a string could be inconsistent because different numbers of digits would need parsing.  
+
+## How to Run
+
+1. Compile the server and client:
+
+g++ -std=c++11 -pthread server.cpp -o server  
+g++ -std=c++11 client.cpp -o client  
+
+2. Start the server in one terminal:
+
+./server  
+
+3. Start the client in another terminal:
+
+./client  
+
+4. Type messages in the client and see them received by the server.  
+   Type "exit" to close the client.
